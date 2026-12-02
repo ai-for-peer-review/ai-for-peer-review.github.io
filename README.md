@@ -7,8 +7,9 @@ https://ai-for-peer-review.github.io/. This folder is its source; the public rep
 copy of it and nothing else.
 
 - `index.html`: the page, with its styles inline. `noindex`: it is for invited area chairs.
-- `reviewertoo-demo.mp4` and `demo-poster.jpg`: the one-minute demo
-  (`node e2e/demo.mjs --ac --data <dir>`, see `e2e/demo.mjs`) and a still of its first card.
+- `reviewertoo-demo.mp4` and `demo-poster.jpg`: the one-minute demo, on the Lottery Ticket
+  Hypothesis (`node e2e/demo.mjs --ac --data e2e/artifacts/demo/ac-demo-data`, see `e2e/demo.mjs`),
+  and a still of its first card.
 - `og.png`: the link preview (the store's marquee tile); `icon.svg`, `icon-128.png`: the icon.
 
 The install button points to the pilot server's install page zip
