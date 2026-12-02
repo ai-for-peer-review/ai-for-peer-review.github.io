@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReviewerToo for area chairs</title>
+<meta name="description" content="A browser extension for OpenReview area chairs: every reviewer concern, where it stands after the authors' response, marked in the discussion itself.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121218" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ReviewerToo for area chairs">
+<meta property="og:description" content="Every reviewer concern, and where it stands after the authors' response, marked in the OpenReview discussion itself.">
+<meta property="og:image" content="https://ai-for-peer-review.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-128.png" type="image/png" sizes="128x128">
+<link rel="apple-touch-icon" href="icon-128.png">
+<style>
+:root {
+  --ink: #16161d;
+  --muted: #55586a;
+  --faint: #8a8ea0;
+  --line: #e4e4ec;
+  --bg: #ffffff;
+  --surface: #f5f5fa;
+  --link: #345e9c;
+  --focus: #4a78c2;
+  --red: #f43f5e;
+  --amber: #f59e0b;
+  --violet: #8b5cf6;
+  --green: #10b981;
+  --red-wash: #ffe4e8;
+  --sky-wash: #e0f2fe;
+  --button-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(22, 22, 29, 0.06), 0 12px 32px -12px rgba(22, 22, 29, 0.18);
+  --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #ececf2;
+    --muted: #a9acbb;
+    --faint: #7d8193;
+    --line: #2b2c36;
+    --bg: #121218;
+    --surface: #1b1b23;
+    --link: #9bb8ef;
+    --focus: #9bb8ef;
+    --red-wash: rgba(244, 63, 94, 0.26);
+    --sky-wash: rgba(14, 165, 233, 0.24);
+    --button-ink: #121218;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #ececf2;
+  --muted: #a9acbb;
+  --faint: #7d8193;
+  --line: #2b2c36;
+  --bg: #121218;
+  --surface: #1b1b23;
+  --link: #9bb8ef;
+  --focus: #9bb8ef;
+  --red-wash: rgba(244, 63, 94, 0.26);
+  --sky-wash: rgba(14, 165, 233, 0.24);
+  --button-ink: #121218;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+p { margin: 0 0 1em; }
+h1, h2, h3 { margin: 0; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+/* Top bar: the name, and the two links an area chair might look for first. */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+.brand span { font: 600 1.35rem/1 var(--serif); letter-spacing: -0.01em; }
+.top nav { display: flex; gap: 20px; font-size: 0.95rem; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+/* On a phone the name and one link fit; Privacy and Questions are further down the page. */
+@media (max-width: 520px) { .top nav a:not(:first-child) { display: none; } }
+
+/* Hero: what it does, the install button, and the marks it makes on a discussion. */
+.hero { display: grid; gap: 48px; padding-top: 40px; padding-bottom: 72px; align-items: center; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1.05fr 1fr; gap: 64px; padding-top: 64px; padding-bottom: 96px; } }
+.hero h1 { font: 600 clamp(2.4rem, 5.4vw, 3.7rem)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+.lede { font-size: 1.15rem; line-height: 1.6; color: var(--muted); margin: 24px 0 32px; max-width: 34em; }
+.lede strong { color: var(--ink); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.button {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 22px; border-radius: 10px; border: 0;
+  background: var(--ink); color: var(--button-ink);
+  font: 600 1rem/1.2 var(--sans); text-decoration: none; cursor: pointer;
+}
+.button:hover { opacity: 0.9; }
+.button svg { width: 18px; height: 18px; flex: none; }
+.fine { font-size: 0.92rem; color: var(--muted); margin: 14px 0 0; }
+.watch { font-weight: 600; }
+.only-small { display: none; }
+@media (max-width: 720px), (pointer: coarse) { .only-small { display: block; margin-top: 14px; } }
+
+/* The illustration: a short exchange with ReviewerToo's marks on it, and the list it feeds. */
+.demo { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.thread { padding: 22px 22px 6px 40px; }
+.note { position: relative; padding-bottom: 16px; }
+.note + .note { border-top: 1px solid var(--line); padding-top: 14px; }
+.who { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+.note p:last-child { margin: 0; font-size: 0.98rem; line-height: 1.55; }
+.margin-dot { position: absolute; left: -24px; top: 33px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+.note + .note .margin-dot { top: 47px; }
+mark {
+  color: inherit; background-color: transparent; padding: 0.05em 0.1em; border-radius: 3px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background-repeat: no-repeat; background-size: 100% 100%;
+}
+mark.reviewer { background-image: linear-gradient(var(--red-wash), var(--red-wash)); }
+mark.authors { background-image: linear-gradient(var(--sky-wash), var(--sky-wash)); }
+.ledger { list-style: none; margin: 0; padding: 14px 22px 18px; background: var(--surface); border-top: 1px solid var(--line); }
+.ledger li { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; padding: 6px 0; }
+.ledger .dot { margin-top: 8px; }
+.ledger b { font-weight: 600; }
+.ledger .code { color: var(--faint); font-weight: 600; margin-right: 4px; font-size: 0.92em; }
+.ledger .state { grid-column: 2; font-size: 0.88rem; color: var(--muted); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dot.red { background: var(--red); }
+.dot.amber { background: var(--amber); }
+.dot.violet { background: var(--violet); }
+.dot.green { background: var(--green); }
+.demo figcaption { padding: 10px 22px 14px; font-size: 0.82rem; color: var(--faint); border-top: 1px solid var(--line); }
+
+/* The one moment of motion: the marks are drawn in the order an area chair reads the exchange. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo mark { background-size: 0% 100%; animation: draw 0.9s ease-out forwards; animation-delay: calc(0.5s + var(--step) * 0.75s); }
+  .demo .margin-dot, .ledger li { opacity: 0; animation: appear 0.4s ease-out forwards; animation-delay: calc(0.5s + var(--step) * 0.75s); }
+  @keyframes draw { to { background-size: 100% 100%; } }
+  @keyframes appear { to { opacity: 1; } }
+}
+
+/* Sections */
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spacing: -0.015em; margin-bottom: 14px; max-width: 24ch; }
+.intro { color: var(--muted); max-width: 40em; margin-bottom: 40px; }
+
+.features { display: grid; gap: 36px 56px; }
+@media (min-width: 760px) { .features { grid-template-columns: 1fr 1fr; } }
+.features h3 { font-size: 1.08rem; font-weight: 600; margin-bottom: 6px; }
+.features p { color: var(--muted); margin: 0; max-width: 34em; }
+.legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.95rem; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.legend .warn { width: 12px; text-align: center; font-size: 0.8rem; line-height: 1; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 0.95rem; }
+.swatches mark { padding: 1px 6px; }
+
+.shot { margin: 56px 0 0; }
+.shot video { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.shot figcaption { margin-top: 12px; font-size: 0.9rem; color: var(--faint); }
+
+/* Install: a real sequence, so it is numbered. */
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 22px; max-width: 46em; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
+.steps > li::before {
+  content: counter(step); width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; margin-top: 1px;
+}
+.steps h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; line-height: 1.45; }
+.steps p { color: var(--muted); margin: 0; }
+.steps .button { margin-top: 12px; }
+code { font: 0.92em var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+button.copy { font: 600 0.8rem/1 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin: 0 2px; cursor: pointer; vertical-align: 1px; }
+button.copy:hover { background: var(--surface); }
+.after { margin-top: 36px; max-width: 46em; color: var(--muted); }
+.after strong { color: var(--ink); font-weight: 600; }
+
+.facts { display: grid; gap: 28px 56px; max-width: 980px; }
+@media (min-width: 760px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+.facts h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+.facts p { color: var(--muted); margin: 0; }
+.policy { margin-top: 32px; }
+
+.contact p { max-width: 40em; color: var(--muted); }
+.contact a { font-weight: 600; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.9rem; color: var(--faint); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ReviewerToo home"><img src="icon.svg" alt="" width="30" height="30"><span>ReviewerToo</span></a>
+  <nav aria-label="Page">
+    <a href="#install">Install</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#questions">Questions</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>The concerns that still need you.</h1>
+      <p class="lede">For <strong>ICLR 2027 area chairs</strong>. ReviewerToo sits beside each paper's discussion on OpenReview. It groups the concerns your reviewers raised, shows where each one stands after the authors' response, and marks them in the discussion itself. Every call stays yours.</p>
+      <div class="cta">
+        <a class="button" href="#install">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
+          Install ReviewerToo
+        </a>
+        <a class="watch" href="#demo">Watch the one-minute demo</a>
+      </div>
+      <p class="fine">Free. Chrome, Edge, Brave or Arc on a computer.</p>
+      <p class="fine only-small">Open this page on your computer to install it.</p>
+    </div>
+
+    <figure class="demo" aria-label="Example: a reviewer's concern, the authors' answer and the reviewer's reply, highlighted in the discussion, and the concern's place in ReviewerToo's list">
+      <div class="thread">
+        <div class="note">
+          <span class="margin-dot" style="--step:0" aria-hidden="true"></span>
+          <p class="who">Reviewer 3iPi</p>
+          <p>The idea is promising. <mark class="reviewer" style="--step:0">But the gains over the strongest baseline are within the variance across seeds.</mark></p>
+        </div>
+        <div class="note">
+          <p class="who">Authors</p>
+          <p><mark class="authors" style="--step:1">We ran five more seeds, and the gap holds (Table 3).</mark></p>
+        </div>
+        <div class="note">
+          <span class="margin-dot" style="--step:2" aria-hidden="true"></span>
+          <p class="who">Reviewer 3iPi</p>
+          <p>Thanks for the new runs. <mark class="reviewer" style="--step:2">Five seeds are still too few to separate the two methods.</mark></p>
+        </div>
+      </div>
+      <ol class="ledger" aria-label="Concerns">
+        <li style="--step:3"><span class="dot red" aria-hidden="true"></span><span><span class="code">C1</span><b>Gains within seed variance</b></span><span class="state">3 reviewers, 3iPi not satisfied</span></li>
+        <li style="--step:3.6"><span class="dot green" aria-hidden="true"></span><span><span class="code">C2</span><b>Unclear notation in Section 3</b></span><span class="state">reviewer satisfied</span></li>
+      </ol>
+      <figcaption>An example exchange, marked the way ReviewerToo marks it.</figcaption>
+    </figure>
+  </div>
+
+  <section aria-labelledby="what">
+    <div class="wrap">
+      <h2 id="what">What you see on each of your papers</h2>
+      <p class="intro">The analysis is ready when you open the paper. It is made from the public discussion and the PDF, and it is updated when reviewers or authors post again.</p>
+      <div class="features">
+        <div>
+          <h3>Every concern, and where it stands</h3>
+          <p>A concern several reviewers raised appears once, with each of their names on it. After the authors' response, each one is marked:</p>
+          <ul class="legend">
+            <li><span class="dot red" aria-hidden="true"></span>unanswered or disputed</li>
+            <li><span class="dot amber" aria-hidden="true"></span>partly addressed</li>
+            <li><span class="dot violet" aria-hidden="true"></span>awaiting reviewer reply</li>
+            <li><span class="dot green" aria-hidden="true"></span>reviewer satisfied</li>
+            <li><span class="warn" aria-hidden="true">⚠️</span>may conflict with the paper</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Marked in the discussion itself</h3>
+          <p>Open a concern, and the reviewers' words light up on the OpenReview page in its color, with the authors' answers next to them. Every line links back to what was actually written.</p>
+          <div class="swatches"><mark class="reviewer">the reviewers' words</mark><mark class="authors">the authors' answers</mark></div>
+        </div>
+        <div>
+          <h3>A Decision Brief built from your calls</h3>
+          <p>Mark each concern resolved or not. The brief gathers your answers with the facts of the discussion: open issues several reviewers share, where reviewers differ, and how scores moved. It never writes the meta-review, and never suggests a decision.</p>
+        </div>
+        <div>
+          <h3>References checked</h3>
+          <p>The paper's reference list is checked against scholarly indexes. Anything that looks wrong comes with the reason, so you can judge it in a few seconds.</p>
+        </div>
+      </div>
+      <figure class="shot" id="demo">
+        <video controls playsinline preload="metadata" poster="demo-poster.jpg" width="1920" height="992" aria-label="A one-minute demo of an area chair's workflow in ReviewerToo">
+          <source src="reviewertoo-demo.mp4" type="video/mp4">
+        </video>
+        <figcaption>One minute of an area chair's workflow, on a saved copy of a public ICLR discussion.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">Install ReviewerToo</h2>
+      <p class="intro">It takes about two minutes, in Chrome, Edge, Brave or Arc on a computer.</p>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Download ReviewerToo and unzip it.</h3>
+            <p>You get a folder named <code>ReviewerToo-ICLR2027-pilot</code>. Keep it somewhere it won't be deleted: your browser runs ReviewerToo from it.</p>
+            <a class="button" href="https://99-79-145-193.sslip.io/install/27ad3aee2af2a870/ReviewerToo-ICLR2027-pilot.zip" download>
+              <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
+              Download ReviewerToo (.zip)
+            </a>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Open your browser's extensions page and turn on Developer mode.</h3>
+            <p>Paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar (in Edge, <code>edge://extensions</code>). The Developer mode switch is at the top right; in Edge it's on the left.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Click Load unpacked, and choose the folder.</h3>
+            <p>ReviewerToo's dashboard opens by itself.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="after"><strong>Then:</strong> the dashboard lists the ICLR 2027 papers you chair. Stay signed in to OpenReview in the same browser. Open any of those papers on OpenReview, and the ReviewerToo panel appears on the right. The ReviewerToo button in the toolbar brings the dashboard back.</p>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <h2 id="privacy-title">What it reads, and who sees it</h2>
+      <div class="facts">
+        <div>
+          <h3>Public material only</h3>
+          <p>Each analysis is made from the paper's public discussion (reviews, author responses, public comments) and its PDF, by Claude (Anthropic), on our server in Canada.</p>
+        </div>
+        <div>
+          <h3>Your papers only</h3>
+          <p>ReviewerToo asks OpenReview which account is signed in, and shows each area chair the papers they chair. No one else can open your papers' analyses through it.</p>
+        </div>
+        <div>
+          <h3>Usage, to improve it</h3>
+          <p>It records how ReviewerToo is used, such as which views you open and your answers, under a random ID and never your name. We use this only to improve ReviewerToo before ICML. Removing the extension stops it.</p>
+        </div>
+      </div>
+      <p class="policy"><a href="https://99-79-145-193.sslip.io/privacy">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+  <section id="questions" class="contact" aria-labelledby="questions-title">
+    <div class="wrap">
+      <h2 id="questions-title">Questions</h2>
+      <p>Write to Gaurav Sahu at <a href="mailto:gaurav.sahu@mila.quebec">gaurav.sahu@mila.quebec</a>. If something in the panel looks wrong, Report a problem sends us the concern it's about.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ReviewerToo, for OpenReview area chairs</span>
+    <a href="https://99-79-145-193.sslip.io/privacy">Privacy policy</a>
+  </div>
+</footer>
+
+<script>
+  for (const button of document.querySelectorAll('button[data-copy]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select and copy it';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
