@@ -19,3 +19,11 @@ load-unpacked steps move under it.
 
 To publish a change: clone the public repository, copy this folder over it (`rsync -a --delete
 --exclude .git site/ <clone>/`), commit and push. GitHub Pages serves it a minute later.
+
+A second copy is served at https://demfier.github.io/iclr2027-tools/ from the `gh-pages` branch
+of the private repository `Demfier/iclr2027-tools` (the branch holds only the page; the repository
+stays private, the page is public like every Pages site). It differs in two ways: `og:image`
+points at that address, and it loads `edit.js`, a temporary editor that makes every text on the
+page editable where it stands, keeps the changes in the editor's browser and copies them out as
+"was / now" pairs. Publish a change to both copies (for that one, keep `edit.js`, its `<script>`
+tag and the `og:image` line).

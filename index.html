@@ -6,18 +6,19 @@
 <title>ReviewerToo for area chairs</title>
 <meta name="description" content="A browser extension for OpenReview area chairs: every reviewer concern, where it stands after the authors' response, marked in the discussion itself.">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121218" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ReviewerToo for area chairs">
 <meta property="og:description" content="Every reviewer concern, and where it stands after the authors' response, marked in the OpenReview discussion itself.">
-<meta property="og:image" content="https://ai-for-peer-review.github.io/og.png">
+<meta property="og:image" content="https://demfier.github.io/iclr2027-tools/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-128.png" type="image/png" sizes="128x128">
 <link rel="apple-touch-icon" href="icon-128.png">
 <style>
+/* The extension's own palette (extension/src/shared/vocab.ts PALETTE): ink chrome, the four
+   colors of where a concern stands, sky for the authors. Light only, like the panel. */
 :root {
   --ink: #16161d;
   --muted: #55586a;
@@ -31,43 +32,15 @@
   --amber: #f59e0b;
   --violet: #8b5cf6;
   --green: #10b981;
-  --red-wash: #ffe4e8;
-  --sky-wash: #e0f2fe;
+  --sky: #0ea5e9;
+  /* The page highlights' washes: the vivid color at 24%, as content/marks.ts draws them. */
+  --red-wash: rgba(244, 63, 94, 0.24);
+  --sky-wash: rgba(14, 165, 233, 0.24);
   --button-ink: #ffffff;
   --shadow: 0 1px 2px rgba(22, 22, 29, 0.06), 0 12px 32px -12px rgba(22, 22, 29, 0.18);
   --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ink: #ececf2;
-    --muted: #a9acbb;
-    --faint: #7d8193;
-    --line: #2b2c36;
-    --bg: #121218;
-    --surface: #1b1b23;
-    --link: #9bb8ef;
-    --focus: #9bb8ef;
-    --red-wash: rgba(244, 63, 94, 0.26);
-    --sky-wash: rgba(14, 165, 233, 0.24);
-    --button-ink: #121218;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
-  }
-}
-:root[data-theme="dark"] {
-  --ink: #ececf2;
-  --muted: #a9acbb;
-  --faint: #7d8193;
-  --line: #2b2c36;
-  --bg: #121218;
-  --surface: #1b1b23;
-  --link: #9bb8ef;
-  --focus: #9bb8ef;
-  --red-wash: rgba(244, 63, 94, 0.26);
-  --sky-wash: rgba(14, 165, 233, 0.24);
-  --button-ink: #121218;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
 }
 
 * { box-sizing: border-box; }
@@ -86,7 +59,15 @@ h1, h2, h3 { margin: 0; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 @media (min-width: 720px) { .wrap { padding: 0 32px; } }
 
-/* Top bar: the name, and the two links an area chair might look for first. */
+/* The status marks, drawn as the panel draws them (extension/src/ui StatusMark, WarnIcon). */
+.mark { display: inline-block; flex: none; width: 12px; height: 12px; overflow: visible; }
+.mark.red { color: var(--red); }
+.mark.amber { color: var(--amber); }
+.mark.violet { color: var(--violet); }
+.mark.green { color: var(--green); }
+.warn { display: inline-block; flex: none; width: 14px; height: 12px; color: var(--ink); }
+
+/* Top bar: the name, and the links an area chair might look for first. */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
 .brand img { width: 30px; height: 30px; }
@@ -94,15 +75,14 @@ h1, h2, h3 { margin: 0; }
 .top nav { display: flex; gap: 20px; font-size: 0.95rem; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--ink); text-decoration: underline; }
-/* On a phone the name and one link fit; Privacy and Questions are further down the page. */
+/* On a phone the name and one link fit; Privacy and Contact Us are further down the page. */
 @media (max-width: 520px) { .top nav a:not(:first-child) { display: none; } }
 
 /* Hero: what it does, the install button, and the marks it makes on a discussion. */
 .hero { display: grid; gap: 48px; padding-top: 40px; padding-bottom: 72px; align-items: center; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr 1fr; gap: 64px; padding-top: 64px; padding-bottom: 96px; } }
 .hero h1 { font: 600 clamp(2.4rem, 5.4vw, 3.7rem)/1.04 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
-.lede { font-size: 1.15rem; line-height: 1.6; color: var(--muted); margin: 24px 0 32px; max-width: 34em; }
-.lede strong { color: var(--ink); font-weight: 600; }
+.lede { font-size: 1.1rem; line-height: 1.6; color: var(--muted); margin: 24px 0 32px; max-width: 36em; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .button {
   display: inline-flex; align-items: center; gap: 10px;
@@ -112,7 +92,7 @@ h1, h2, h3 { margin: 0; }
 }
 .button:hover { opacity: 0.9; }
 .button svg { width: 18px; height: 18px; flex: none; }
-.fine { font-size: 0.92rem; color: var(--muted); margin: 14px 0 0; }
+.fine { font-size: 0.92rem; color: var(--muted); margin: 14px 0 0; max-width: 38em; }
 .watch { font-weight: 600; }
 .only-small { display: none; }
 @media (max-width: 720px), (pointer: coarse) { .only-small { display: block; margin-top: 14px; } }
@@ -133,17 +113,13 @@ mark {
 }
 mark.reviewer { background-image: linear-gradient(var(--red-wash), var(--red-wash)); }
 mark.authors { background-image: linear-gradient(var(--sky-wash), var(--sky-wash)); }
-.ledger { list-style: none; margin: 0; padding: 14px 22px 18px; background: var(--surface); border-top: 1px solid var(--line); }
-.ledger li { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; padding: 6px 0; }
-.ledger .dot { margin-top: 8px; }
-.ledger b { font-weight: 600; }
-.ledger .code { color: var(--faint); font-weight: 600; margin-right: 4px; font-size: 0.92em; }
-.ledger .state { grid-column: 2; font-size: 0.88rem; color: var(--muted); }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
-.dot.red { background: var(--red); }
-.dot.amber { background: var(--amber); }
-.dot.violet { background: var(--violet); }
-.dot.green { background: var(--green); }
+/* The list, as the panel's rows read: the concern, then where it stands. */
+.ledger { list-style: none; margin: 0; padding: 12px 22px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.ledger li { display: grid; gap: 2px; padding: 7px 0; }
+.ledger li + li { border-top: 1px solid var(--line); }
+.ledger .concern { font-weight: 600; font-size: 0.98rem; }
+.ledger .code { color: var(--faint); font-weight: 600; margin-right: 5px; font-size: 0.92em; }
+.ledger .state { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
 .demo figcaption { padding: 10px 22px 14px; font-size: 0.82rem; color: var(--faint); border-top: 1px solid var(--line); }
 
 /* The one moment of motion: the marks are drawn in the order an area chair reads the exchange. */
@@ -157,15 +133,30 @@ mark.authors { background-image: linear-gradient(var(--sky-wash), var(--sky-wash
 /* Sections */
 section { padding: 72px 0; border-top: 1px solid var(--line); }
 section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spacing: -0.015em; margin-bottom: 14px; max-width: 24ch; }
-.intro { color: var(--muted); max-width: 40em; margin-bottom: 40px; }
+.intro { color: var(--muted); max-width: 42em; margin-bottom: 40px; }
 
-.features { display: grid; gap: 36px 56px; }
+/* How it works: the workflow, in order, so it is numbered. */
+.flow { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 28px 44px; }
+@media (min-width: 760px) { .flow { grid-template-columns: repeat(3, 1fr); } }
+.flow > li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; align-content: start; }
+.flow > li::before,
+.steps > li::before {
+  content: counter(step); width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; margin-top: 1px;
+}
+.flow h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; line-height: 1.45; }
+.flow p { color: var(--muted); margin: 0; }
+
+.features { display: grid; gap: 40px 56px; }
 @media (min-width: 760px) { .features { grid-template-columns: 1fr 1fr; } }
 .features h3 { font-size: 1.08rem; font-weight: 600; margin-bottom: 6px; }
 .features p { color: var(--muted); margin: 0; max-width: 34em; }
-.legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.95rem; }
-.legend li { display: flex; align-items: center; gap: 10px; }
-.legend .warn { width: 12px; text-align: center; font-size: 0.8rem; line-height: 1; }
+.legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; font-size: 0.95rem; }
+.legend li { display: grid; grid-template-columns: 14px 1fr; column-gap: 10px; align-items: baseline; }
+.legend .mark, .legend .warn { position: relative; top: 1px; }
+.legend b { font-weight: 600; }
+.legend span.means { grid-column: 2; color: var(--muted); font-size: 0.88rem; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 0.95rem; }
 .swatches mark { padding: 1px 6px; }
 
@@ -176,11 +167,6 @@ section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spa
 /* Install: a real sequence, so it is numbered. */
 .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 22px; max-width: 46em; }
 .steps > li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
-.steps > li::before {
-  content: counter(step); width: 30px; height: 30px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--surface);
-  display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; margin-top: 1px;
-}
 .steps h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; line-height: 1.45; }
 .steps p { color: var(--muted); margin: 0; }
 .steps .button { margin-top: 12px; }
@@ -190,8 +176,8 @@ button.copy:hover { background: var(--surface); }
 .after { margin-top: 36px; max-width: 46em; color: var(--muted); }
 .after strong { color: var(--ink); font-weight: 600; }
 
-.facts { display: grid; gap: 28px 56px; max-width: 980px; }
-@media (min-width: 760px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+.facts { display: grid; gap: 28px 56px; max-width: 900px; }
+@media (min-width: 760px) { .facts { grid-template-columns: repeat(2, 1fr); } }
 .facts h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
 .facts p { color: var(--muted); margin: 0; }
 .policy { margin-top: 32px; }
@@ -200,33 +186,40 @@ button.copy:hover { background: var(--surface); }
 .contact a { font-weight: 600; }
 
 footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.9rem; color: var(--faint); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 footer a { color: var(--muted); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m-red" viewBox="0 0 12 12"><path d="M3.4 3.4l5.2 5.2M8.6 3.4 3.4 8.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="m-amber" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 1.9a4.1 4.1 0 0 0 0 8.2z" fill="currentColor"/></symbol>
+  <symbol id="m-violet" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.7V6l1.6 1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="m-green" viewBox="0 0 12 12"><path d="M2.2 6.3 4.9 9 9.9 3.2" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="m-warn" viewBox="0 0 15 13"><path d="M7.5 1.2 13.9 12H1.1z" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 5.1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="10.2" r=".85" fill="currentColor"/></symbol>
+</svg>
+
 <header class="wrap top">
   <a class="brand" href="./" aria-label="ReviewerToo home"><img src="icon.svg" alt="" width="30" height="30"><span>ReviewerToo</span></a>
   <nav aria-label="Page">
     <a href="#install">Install</a>
     <a href="#privacy">Privacy</a>
-    <a href="#questions">Questions</a>
+    <a href="#contact">Contact Us</a>
   </nav>
 </header>
 
 <main>
   <div class="wrap hero">
     <div>
-      <h1>The concerns that still need you.</h1>
-      <p class="lede">For <strong>ICLR 2027 area chairs</strong>. ReviewerToo sits beside each paper's discussion on OpenReview. It groups the concerns your reviewers raised, shows where each one stands after the authors' response, and marks them in the discussion itself. Every call stays yours.</p>
+      <h1>An extension to streamline peer review.</h1>
+      <p class="lede">ReviewerToo is a browser extension that processes the discussion threads of a paper on OpenReview. It uses an LLM to track the author&ndash;reviewer discussion threads for the concerns raised, and then displays them in a streamlined fashion to make it easier for you as an AC to triage the concerns and follow the overall discussion. Notably, it only uses the LLM to parse the discussion and the paper, and there's no decision-making performed by the LLM.</p>
       <div class="cta">
         <a class="button" href="#install">
           <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
           Install ReviewerToo
         </a>
-        <a class="watch" href="#demo">Watch the one-minute demo</a>
+        <a class="watch" href="#demo">Watch the demo video</a>
       </div>
-      <p class="fine">Free. Chrome, Edge, Brave or Arc on a computer.</p>
+      <p class="fine">You'll need to install the extension manually at the moment, by following the steps in <a href="#install">Install ReviewerToo</a>. The Chrome and Firefox extensions will be available in a day or two.</p>
       <p class="fine only-small">Open this page on your computer to install it.</p>
     </div>
 
@@ -248,45 +241,27 @@ footer a { color: var(--muted); }
         </div>
       </div>
       <ol class="ledger" aria-label="Concerns">
-        <li style="--step:3"><span class="dot red" aria-hidden="true"></span><span><span class="code">C1</span><b>Gains within seed variance</b></span><span class="state">3 reviewers, 3iPi not satisfied</span></li>
-        <li style="--step:3.6"><span class="dot green" aria-hidden="true"></span><span><span class="code">C2</span><b>Unclear notation in Section 3</b></span><span class="state">reviewer satisfied</span></li>
+        <li style="--step:3"><span class="concern"><span class="code">C1</span>Gains within seed variance</span><span class="state"><svg class="mark red" aria-hidden="true"><use href="#m-red"/></svg>3 reviewers · 3iPi not satisfied</span></li>
+        <li style="--step:3.6"><span class="concern"><span class="code">C2</span>Unclear notation in Section 3</span><span class="state"><svg class="mark green" aria-hidden="true"><use href="#m-green"/></svg>3iPi · satisfied</span></li>
       </ol>
       <figcaption>An example exchange, marked the way ReviewerToo marks it.</figcaption>
     </figure>
   </div>
 
-  <section aria-labelledby="what">
+  <section aria-labelledby="how">
     <div class="wrap">
-      <h2 id="what">What you see on each of your papers</h2>
-      <p class="intro">The analysis is ready when you open the paper. It is made from the public discussion and the PDF, and it is updated when reviewers or authors post again.</p>
-      <div class="features">
-        <div>
-          <h3>Every concern, and where it stands</h3>
-          <p>A concern several reviewers raised appears once, with each of their names on it. After the authors' response, each one is marked:</p>
-          <ul class="legend">
-            <li><span class="dot red" aria-hidden="true"></span>unanswered or disputed</li>
-            <li><span class="dot amber" aria-hidden="true"></span>partly addressed</li>
-            <li><span class="dot violet" aria-hidden="true"></span>awaiting reviewer reply</li>
-            <li><span class="dot green" aria-hidden="true"></span>reviewer satisfied</li>
-            <li><span class="warn" aria-hidden="true">⚠️</span>may conflict with the paper</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Marked in the discussion itself</h3>
-          <p>Open a concern, and the reviewers' words light up on the OpenReview page in its color, with the authors' answers next to them. Every line links back to what was actually written.</p>
-          <div class="swatches"><mark class="reviewer">the reviewers' words</mark><mark class="authors">the authors' answers</mark></div>
-        </div>
-        <div>
-          <h3>A Decision Brief built from your calls</h3>
-          <p>Mark each concern resolved or not. The brief gathers your answers with the facts of the discussion: open issues several reviewers share, where reviewers differ, and how scores moved. One click adds a concern to your notes at its foot, where you draft your meta-review, then copy it into OpenReview. Your notes stay in your browser. ReviewerToo never writes the meta-review, and never suggests a decision.</p>
-        </div>
-        <div>
-          <h3>References checked</h3>
-          <p>The paper's reference list is checked against scholarly indexes. Anything that looks wrong comes with the reason, so you can judge it in a few seconds.</p>
-        </div>
-      </div>
+      <h2 id="how">How it works</h2>
+      <p class="intro">From your list of papers to your meta-review, in six steps.</p>
+      <ol class="flow">
+        <li><div><h3>Install ReviewerToo.</h3><p>Your dashboard opens by itself, with the ICLR 2027 papers you chair and how many concerns on each still need your call.</p></div></li>
+        <li><div><h3>Open a paper.</h3><p>Follow its link on the dashboard, or open its OpenReview page directly. The ReviewerToo panel appears beside the discussion.</p></div></li>
+        <li><div><h3>Go through the concerns.</h3><p>The ones that need your attention come first. Open one, and the page lights up the reviewer's exact words and the authors' answer to that concern.</p></div></li>
+        <li><div><h3>Mark each concern.</h3><p>Resolved, partly resolved or not resolved. The next concern then opens by itself.</p></div></li>
+        <li><div><h3>Check the Decision Brief.</h3><p>Your verdicts sit beside the facts of the discussion. Copy concerns into your notes and draft your meta-review there.</p></div></li>
+        <li><div><h3>Write your meta-review on OpenReview.</h3><p>Paste your notes into the meta-review form. ReviewerToo never writes it, and never suggests a decision.</p></div></li>
+      </ol>
       <figure class="shot" id="demo">
-        <video controls playsinline preload="metadata" poster="demo-poster.jpg" width="1920" height="1080" aria-label="A one-minute demo of an area chair's workflow in ReviewerToo, on The Lottery Ticket Hypothesis">
+        <video controls playsinline preload="metadata" poster="demo-poster.jpg" width="1920" height="992" aria-label="A demo of an area chair's workflow in ReviewerToo, on The Lottery Ticket Hypothesis">
           <source src="reviewertoo-demo.mp4" type="video/mp4">
         </video>
         <figcaption>An area chair's workflow, on the public ICLR 2019 discussion of The Lottery Ticket Hypothesis.</figcaption>
@@ -294,10 +269,43 @@ footer a { color: var(--muted); }
     </div>
   </section>
 
+  <section aria-labelledby="what">
+    <div class="wrap">
+      <h2 id="what">Different panels you will see</h2>
+      <p class="intro">On each paper's OpenReview page, these panels assist you with ACing for the paper. The analysis is made from the latest state of the discussion and the PDF, and it is updated when reviewers or authors post again.</p>
+      <div class="features">
+        <div>
+          <h3>Concerns</h3>
+          <p>A discussion thread for each concern, with the ones needing your attention displayed first. We group the different concerns based on simple heuristics to show you the discussion threads and timelines for the concerns that need your attention first. You can see them in a List view or a Table view. Upon going through each thread, you can mark each concern resolved, partly resolved or not resolved. For reference, each concern falls into one of the following categories; the interface shows the same legend, along with what each one means:</p>
+          <ul class="legend">
+            <li><svg class="mark red" aria-hidden="true"><use href="#m-red"/></svg><b>unanswered or disputed</b><span class="means">The authors have not answered it, or a reviewer is not satisfied with their answer.</span></li>
+            <li><svg class="mark amber" aria-hidden="true"><use href="#m-amber"/></svg><b>partly addressed</b><span class="means">A reviewer is partly satisfied with the authors' answer, or asked for more.</span></li>
+            <li><svg class="mark violet" aria-hidden="true"><use href="#m-violet"/></svg><b>awaiting reviewer reply</b><span class="means">The authors answered it, and a reviewer has not replied yet.</span></li>
+            <li><svg class="mark green" aria-hidden="true"><use href="#m-green"/></svg><b>reviewer satisfied</b><span class="means">The reviewer said the authors' answer settles it.</span></li>
+            <li><svg class="warn" viewBox="0 0 15 13" aria-hidden="true"><use href="#m-warn"/></svg><b>may conflict with the paper</b><span class="means">The paper may contradict something said in the concern's threads.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Annotated OpenReview interface</h3>
+          <p>We have identified the precise substrings matching each concern raised by the reviewers, so when you click or open a concern, it will light up the reviewers' exact words on the OpenReview page, along with the authors' answers to <em>that</em> concern. Every line in the extension's interface links back to what was actually written by the authors or reviewers, so you do not miss any potentially relevant information.</p>
+          <div class="swatches"><mark class="reviewer">the reviewers' words</mark><mark class="authors">the authors' answers</mark></div>
+        </div>
+        <div>
+          <h3>Decision Brief</h3>
+          <p>This panel gathers your verdicts on the concerns as you triage them, and couples them with the facts of the discussion to show some meaningful signals: open issues several reviewers share, where reviewers differ, and how scores moved. There's also a + button to copy a relevant concern you see in the Decision Brief to your notes, where you draft your meta-review. Note: it will not write the meta-review or suggest any form of decision. If you find any exceptions, please let us know.</p>
+        </div>
+        <div>
+          <h3>About the Paper &amp; Reference Checks</h3>
+          <p>The About the paper tab gives a brief summary of the paper, its main contribution and findings, and shows whether any reviewer reads the paper differently from the others. It aims to help you quickly context-switch and grasp what the paper is all about. The Reference Checks tab shows if there are any problematic references in the paper, as checked against prominent scholarly indexes like Google Scholar, Semantic Scholar and OpenAlex. If a reference is flagged, you can see the reason for it as well.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title">Install ReviewerToo</h2>
-      <p class="intro">It takes about two minutes, in Chrome, Edge, Brave or Arc on a computer.</p>
+      <p class="intro">It takes about two minutes. The Chrome and Firefox extensions will be available in a day or two.</p>
       <ol class="steps">
         <li>
           <div>
@@ -312,7 +320,7 @@ footer a { color: var(--muted); }
         <li>
           <div>
             <h3>Open your browser's extensions page and turn on Developer mode.</h3>
-            <p>Paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar (in Edge, <code>edge://extensions</code>). The Developer mode switch is at the top right; in Edge it's on the left.</p>
+            <p>Paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar. The Developer mode switch is at the top right.</p>
           </div>
         </li>
         <li>
@@ -328,36 +336,31 @@ footer a { color: var(--muted); }
 
   <section id="privacy" aria-labelledby="privacy-title">
     <div class="wrap">
-      <h2 id="privacy-title">What it reads, and who sees it</h2>
+      <h2 id="privacy-title">Data and Privacy Disclosure</h2>
       <div class="facts">
         <div>
           <h3>Public material only</h3>
-          <p>Each analysis is made from the paper's public discussion (reviews, author responses, public comments) and its PDF, by Claude (Anthropic), on our server in Canada.</p>
+          <p>For each paper, we only analyze what's already public in the paper's discussion (reviews, author responses, public comments) and its PDF.</p>
         </div>
         <div>
-          <h3>Your papers only</h3>
-          <p>ReviewerToo asks OpenReview which account is signed in, and shows each area chair the papers they chair. No one else can open your papers' analyses through it.</p>
-        </div>
-        <div>
-          <h3>Usage, to improve it</h3>
-          <p>It records how ReviewerToo is used, such as which views you open and your answers, under a random ID and never your name. We use this only to improve ReviewerToo before ICML. Removing the extension stops it.</p>
+          <h3>Tracked usage</h3>
+          <p>We plan to pilot this tool at a much larger scale at ICML 2027. To better understand which parts of the tool are most useful, it tracks minimal usage data. We do not collect any of your personal information, such as your username or reviewer ID, and we will not use any of these analyses to write a paper. We will strictly use this to improve the tool before a larger-scale deployment at ICML.</p>
         </div>
       </div>
-      <p class="policy"><a href="https://99-79-145-193.sslip.io/privacy">Read the privacy policy</a></p>
+      <p class="policy"><a href="https://99-79-145-193.sslip.io/privacy">Read the full privacy policy</a></p>
     </div>
   </section>
 
-  <section id="questions" class="contact" aria-labelledby="questions-title">
+  <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <h2 id="questions-title">Questions</h2>
-      <p>Write to Gaurav Sahu at <a href="mailto:gaurav.sahu@mila.quebec">gaurav.sahu@mila.quebec</a>. If something in the panel looks wrong, Report a problem sends us the concern it's about.</p>
+      <h2 id="contact-title">Contact Us</h2>
+      <p>Write to Gaurav Sahu at <a href="mailto:gaurav.sahu@mila.quebec">gaurav.sahu@mila.quebec</a>. If something in the panel looks wrong, you can also use Report a problem to send us feedback.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>ReviewerToo, for OpenReview area chairs</span>
     <a href="https://99-79-145-193.sslip.io/privacy">Privacy policy</a>
   </div>
 </footer>
