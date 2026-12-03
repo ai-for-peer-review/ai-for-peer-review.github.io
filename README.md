@@ -12,10 +12,14 @@ copy of it and nothing else.
   and a still of its first card.
 - `og.png`: the link preview (the store's marquee tile); `icon.svg`, `icon-128.png`: the icon.
 
-The install button points to the pilot server's install page zip
-(`https://99-79-145-193.sslip.io/install/<slug>/ReviewerToo-ICLR2027-pilot.zip`). Once the Chrome
-Web Store listing is live, it becomes "Add to Chrome" with the listing's address, and the
-load-unpacked steps move under it.
+The install buttons (the hero's and the Install section's) are "Add to Chrome", to the Unlisted
+Chrome Web Store listing (approved 2026-12-03):
+https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb.
+The load-unpacked zip on the pilot server
+(`https://99-79-145-193.sslip.io/install/<slug>/ReviewerToo-ICLR2027-pilot.zip`) stays under them
+as a fallback. A copy from the zip has its own extension ID, so anyone moving to the store
+removes it first (its verdicts and notes stay in it). When the Firefox listing is approved, add
+"Add to Firefox" beside "Add to Chrome" and drop the "in a day or two" sentences.
 
 To publish a change: clone the public repository, copy this folder over it (`rsync -a --delete
 --exclude .git site/ <clone>/`), commit and push. GitHub Pages serves it a minute later.

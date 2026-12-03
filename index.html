@@ -175,6 +175,11 @@ button.copy { font: 600 0.8rem/1 var(--sans); color: var(--ink); background: var
 button.copy:hover { background: var(--surface); }
 .after { margin-top: 36px; max-width: 46em; color: var(--muted); }
 .after strong { color: var(--ink); font-weight: 600; }
+/* The zip, for anyone who can't use the store: a smaller heading over the load-unpacked steps. */
+.alt { font-size: 1.15rem; font-weight: 600; margin: 56px 0 6px; }
+.alt-intro { color: var(--muted); max-width: 46em; margin: 0 0 24px; }
+.button.quiet { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.button.quiet:hover { opacity: 1; background: var(--surface); }
 
 .facts { display: grid; gap: 28px 56px; max-width: 900px; }
 @media (min-width: 760px) { .facts { grid-template-columns: repeat(2, 1fr); } }
@@ -213,13 +218,13 @@ footer a { color: var(--muted); }
       <h1>An extension to streamline peer review.</h1>
       <p class="lede">ReviewerToo is a browser extension that processes the discussion threads of a paper on OpenReview. It uses an LLM to track the author&ndash;reviewer discussion threads for the concerns raised, and then displays them in a streamlined fashion to make it easier for you as an AC to triage the concerns and follow the overall discussion. Notably, it only uses the LLM to parse the discussion and the paper, and there's no decision-making performed by the LLM.</p>
       <div class="cta">
-        <a class="button" href="#install">
-          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
-          Install ReviewerToo
+        <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
+          Add to Chrome
         </a>
         <a class="watch" href="#demo">Watch the demo video</a>
       </div>
-      <p class="fine">You'll need to install the extension manually at the moment, by following the steps in <a href="#install">Install ReviewerToo</a>. The Chrome and Firefox extensions will be available in a day or two.</p>
+      <p class="fine">The Firefox extension will be available in a day or two. If you installed ReviewerToo from the zip earlier, read <a href="#install">Install ReviewerToo</a> first.</p>
       <p class="fine only-small">Open this page on your computer to install it.</p>
     </div>
 
@@ -305,13 +310,24 @@ footer a { color: var(--muted); }
   <section id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title">Install ReviewerToo</h2>
-      <p class="intro">It takes about two minutes. The Chrome and Firefox extensions will be available in a day or two.</p>
+      <p class="intro">Add it from the Chrome Web Store. Chrome asks you to confirm, and then ReviewerToo's dashboard opens by itself. The Firefox extension will be available in a day or two.</p>
+      <div class="cta">
+        <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
+          Add to Chrome
+        </a>
+      </div>
+      <p class="after"><strong>Installed it from the zip earlier?</strong> Remove that copy first, or you will see ReviewerToo twice: paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar, find ReviewerToo and click Remove. The verdicts and notes you made in that copy don't carry over.</p>
+      <p class="after"><strong>Then:</strong> the dashboard lists the ICLR 2027 papers you chair. Stay signed in to OpenReview in the same browser. Open any of those papers on OpenReview, and the ReviewerToo panel appears on the right. The ReviewerToo button in the toolbar brings the dashboard back.</p>
+
+      <h3 class="alt">Or install it from a zip</h3>
+      <p class="alt-intro">Use this only if you can't install from the Chrome Web Store. A copy installed this way doesn't update itself.</p>
       <ol class="steps">
         <li>
           <div>
             <h3>Download ReviewerToo and unzip it.</h3>
             <p>You get a folder named <code>ReviewerToo-ICLR2027-pilot</code>. Keep it somewhere it won't be deleted: your browser runs ReviewerToo from it.</p>
-            <a class="button" href="https://99-79-145-193.sslip.io/install/27ad3aee2af2a870/ReviewerToo-ICLR2027-pilot.zip" download>
+            <a class="button quiet" href="https://99-79-145-193.sslip.io/install/27ad3aee2af2a870/ReviewerToo-ICLR2027-pilot.zip" download>
               <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
               Download ReviewerToo (.zip)
             </a>
@@ -330,7 +346,6 @@ footer a { color: var(--muted); }
           </div>
         </li>
       </ol>
-      <p class="after"><strong>Then:</strong> the dashboard lists the ICLR 2027 papers you chair. Stay signed in to OpenReview in the same browser. Open any of those papers on OpenReview, and the ReviewerToo panel appears on the right. The ReviewerToo button in the toolbar brings the dashboard back.</p>
     </div>
   </section>
 
