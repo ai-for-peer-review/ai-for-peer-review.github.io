@@ -139,8 +139,7 @@ section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spa
 .flow { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 28px 44px; }
 @media (min-width: 760px) { .flow { grid-template-columns: repeat(3, 1fr); } }
 .flow > li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; align-content: start; }
-.flow > li::before,
-.steps > li::before {
+.flow > li::before {
   content: counter(step); width: 30px; height: 30px; border-radius: 50%;
   border: 1px solid var(--line); background: var(--surface);
   display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; margin-top: 1px;
@@ -164,22 +163,12 @@ section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spa
 .shot video { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .shot figcaption { margin-top: 12px; font-size: 0.9rem; color: var(--faint); }
 
-/* Install: a real sequence, so it is numbered. */
-.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 22px; max-width: 46em; }
-.steps > li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; }
-.steps h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; line-height: 1.45; }
-.steps p { color: var(--muted); margin: 0; }
-.steps .button { margin-top: 12px; }
+/* Install: the notes under the button, one with a copy button beside chrome://extensions. */
 code { font: 0.92em var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 button.copy { font: 600 0.8rem/1 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin: 0 2px; cursor: pointer; vertical-align: 1px; }
 button.copy:hover { background: var(--surface); }
 .after { margin-top: 36px; max-width: 46em; color: var(--muted); }
 .after strong { color: var(--ink); font-weight: 600; }
-/* The zip, for anyone who can't use the store: a smaller heading over the load-unpacked steps. */
-.alt { font-size: 1.15rem; font-weight: 600; margin: 56px 0 6px; }
-.alt-intro { color: var(--muted); max-width: 46em; margin: 0 0 24px; }
-.button.quiet { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
-.button.quiet:hover { opacity: 1; background: var(--surface); }
 
 .facts { display: grid; gap: 28px 56px; max-width: 900px; }
 @media (min-width: 760px) { .facts { grid-template-columns: repeat(2, 1fr); } }
@@ -216,14 +205,14 @@ footer a { color: var(--muted); }
   <div class="wrap hero">
     <div>
       <h1>An extension to streamline peer review.</h1>
-      <p class="lede">ReviewerToo is a browser extension that processes the discussion threads of a paper on OpenReview. It uses an LLM to track the author&ndash;reviewer discussion threads for the concerns raised, and then displays them in a streamlined fashion to make it easier for you as an AC to triage the concerns and follow the overall discussion. Notably, it only uses the LLM to parse the discussion and the paper, and there's no decision-making performed by the LLM. <a class="watch" href="#demo">Watch the demo video</a>.</p>
+      <p class="lede">ReviewerToo is a browser extension that processes the discussion threads of a paper on OpenReview. It uses an LLM to track the author&ndash;reviewer discussion threads for the concerns raised, and then displays them in a streamlined fashion to make it easier for you as an AC to triage the concerns and follow the overall discussion. Notably, it only uses the LLM to parse the discussion and the paper, and there's no decision-making performed by the LLM.<br><a class="watch" href="#demo">Watch the demo video</a>.</p>
       <div class="cta">
         <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>
           Install the Chrome Extension
         </a>
       </div>
-      <p class="fine">The Firefox extension will be available in a day or two. If you installed ReviewerToo from the zip earlier, read <a href="#install">Install ReviewerToo</a> first.</p>
+      <p class="fine">A Firefox version is coming soon. If you installed ReviewerToo from the zip earlier, read <a href="#install">Install ReviewerToo</a> first.</p>
       <p class="fine only-small">Open this page on your computer to install it.</p>
     </div>
 
@@ -309,7 +298,7 @@ footer a { color: var(--muted); }
   <section id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title">Install ReviewerToo</h2>
-      <p class="intro">Add it from the Chrome Web Store. Chrome asks you to confirm, and then ReviewerToo's dashboard opens by itself. The Firefox extension will be available in a day or two.</p>
+      <p class="intro">Add it from the Chrome Web Store. Chrome asks you to confirm, and then ReviewerToo's dashboard opens by itself. A Firefox version is coming soon.</p>
       <div class="cta">
         <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>
@@ -318,33 +307,6 @@ footer a { color: var(--muted); }
       </div>
       <p class="after"><strong>Installed it from the zip earlier?</strong> Remove that copy first, or you will see ReviewerToo twice: paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar, find ReviewerToo and click Remove. The verdicts and notes you made in that copy don't carry over.</p>
       <p class="after"><strong>Then:</strong> the dashboard lists the ICLR 2027 papers you chair. Stay signed in to OpenReview in the same browser. Open any of those papers on OpenReview, and the ReviewerToo panel appears on the right. The ReviewerToo button in the toolbar brings the dashboard back.</p>
-
-      <h3 class="alt">Or install it from a zip</h3>
-      <p class="alt-intro">Use this only if you can't install from the Chrome Web Store. A copy installed this way doesn't update itself.</p>
-      <ol class="steps">
-        <li>
-          <div>
-            <h3>Download ReviewerToo and unzip it.</h3>
-            <p>You get a folder named <code>ReviewerToo-ICLR2027-pilot</code>. Keep it somewhere it won't be deleted: your browser runs ReviewerToo from it.</p>
-            <a class="button quiet" href="https://99-79-145-193.sslip.io/install/27ad3aee2af2a870/ReviewerToo-ICLR2027-pilot.zip" download>
-              <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>
-              Download ReviewerToo (.zip)
-            </a>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>Open your browser's extensions page and turn on Developer mode.</h3>
-            <p>Paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar. The Developer mode switch is at the top right.</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>Click Load unpacked, and choose the folder.</h3>
-            <p>ReviewerToo's dashboard opens by itself.</p>
-          </div>
-        </li>
-      </ol>
     </div>
   </section>
 

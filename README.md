@@ -12,15 +12,16 @@ copy of it and nothing else.
   and a still of its first card.
 - `og.png`: the link preview (the store's marquee tile); `icon.svg`, `icon-128.png`: the icon.
 
-The install buttons (the hero's "Install the Chrome Extension", with "Watch the demo video" at the
-end of the paragraph above it, and the Install section's "Add to Chrome") go to the Unlisted
-Chrome Web Store listing (approved 2026-12-03):
+The install buttons (the hero's "Install the Chrome Extension", with "Watch the demo video" on its
+own line at the end of the paragraph above it, and the Install section's "Add to Chrome") go to
+the Unlisted Chrome Web Store listing (approved 2026-12-03):
 https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb.
-The load-unpacked zip on the pilot server
-(`https://99-79-145-193.sslip.io/install/<slug>/ReviewerToo-ICLR2027-pilot.zip`) stays under them
-as a fallback. A copy from the zip has its own extension ID, so anyone moving to the store
-removes it first (its verdicts and notes stay in it). When the Firefox listing is approved, add
-a Firefox button beside each Chrome one and drop the "in a day or two" sentences.
+The Chrome Web Store is the only way to install it from this page: the load-unpacked zip steps
+were removed on 2026-12-03 (the zip itself is still on the pilot server, unlinked:
+`https://99-79-145-193.sslip.io/install/<slug>/ReviewerToo-ICLR2027-pilot.zip`). A copy from the
+zip has its own extension ID, so the Install section still tells anyone who installed it to
+remove it first (its verdicts and notes stay in it). When the Firefox listing is approved, add a
+Firefox button beside each Chrome one and drop the "A Firefox version is coming soon" sentences.
 
 To publish a change: clone the public repository, copy this folder over it (`rsync -a --delete
 --exclude .git site/ <clone>/`), commit and push. GitHub Pages serves it a minute later.
