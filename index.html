@@ -134,6 +134,8 @@ mark.authors { background-image: linear-gradient(var(--sky-wash), var(--sky-wash
 section { padding: 72px 0; border-top: 1px solid var(--line); }
 section h2 { font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spacing: -0.015em; margin-bottom: 14px; max-width: 24ch; }
 .intro { color: var(--muted); max-width: 42em; margin-bottom: 40px; }
+/* How it works has no intro: its steps keep the gap an intro leaves (margins collapse, so 40px). */
+section h2 + .flow { margin-top: 40px; }
 
 /* How it works: the workflow, in order, so it is numbered. */
 .flow { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 28px 44px; }
@@ -209,7 +211,7 @@ footer a { color: var(--muted); }
       <div class="cta">
         <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>
-          Install the Chrome Extension
+          Install on Chrome (recommended)
         </a>
       </div>
       <p class="fine">A Firefox version is coming soon. If you installed ReviewerToo from the zip earlier, read <a href="#install">Install ReviewerToo</a> first.</p>
@@ -244,14 +246,13 @@ footer a { color: var(--muted); }
   <section aria-labelledby="how">
     <div class="wrap">
       <h2 id="how">How it works</h2>
-      <p class="intro">From your list of papers to your meta-review, in six steps.</p>
       <ol class="flow">
-        <li><div><h3>Install ReviewerToo.</h3><p>Your dashboard opens by itself, with the ICLR 2027 papers you chair and how many concerns on each still need your call.</p></div></li>
-        <li><div><h3>Open a paper.</h3><p>Follow its link on the dashboard, or open its OpenReview page directly. The ReviewerToo panel appears beside the discussion.</p></div></li>
-        <li><div><h3>Go through the concerns.</h3><p>The ones that need your attention come first. Open one, and the page lights up the reviewer's exact words and the authors' answer to that concern.</p></div></li>
-        <li><div><h3>Mark each concern.</h3><p>Resolved, partly resolved or not resolved. The next concern then opens by itself.</p></div></li>
-        <li><div><h3>Check the Decision Brief.</h3><p>Your verdicts sit beside the facts of the discussion. Copy concerns into your notes and draft your meta-review there.</p></div></li>
-        <li><div><h3>Write your meta-review on OpenReview.</h3><p>Paste your notes into the meta-review form. ReviewerToo never writes it, and never suggests a decision.</p></div></li>
+        <li><div><h3>Install ReviewerToo.</h3><p>Once you install, your dashboard opens by itself, with the ICLR 2027 papers in your pile along with an analysis of how many concerns need your attention.</p></div></li>
+        <li><div><h3>Open a paper.</h3><p>Follow any paper's link on the dashboard (or open its OpenReview page directly). The ReviewerToo panel will appear on the right side of the interface, where you will find all the concerns under the Concerns panel (with a List and a Table view).</p></div></li>
+        <li><div><h3>Triage the concerns.</h3><p>The Concerns panel will display concerns that need your attention first. Open one, and click through the different parts of the thread, and the OpenReview discussion (on the left) will light up with the reviewer's exact words and the authors' answer to that concern.</p></div></li>
+        <li><div><h3>Mark each concern.</h3><p>After going through the concern's thread, choose if, according to you, the concern can be marked as resolved, partly resolved or not resolved. The next concern then opens by itself.</p></div></li>
+        <li><div><h3>Check the Decision Brief.</h3><p>This panel tracks all your verdicts from the Concerns panel, and they will sit beside the facts of the discussion. You can copy relevant concerns into your notes for faster drafting of your meta-review there.</p></div></li>
+        <li><div><h3>Write your meta-review on OpenReview.</h3><p>Use your notes and overall impressions to write the meta-review for the paper! Note: we want to keep LLM decision-making to a minimum, so ReviewerToo will neither write the full meta-review nor suggest a decision. They are yours to make!</p></div></li>
       </ol>
       <figure class="shot" id="demo">
         <video controls playsinline preload="metadata" poster="demo-poster.jpg" width="1920" height="992" aria-label="A demo of an area chair's workflow in ReviewerToo, on The Lottery Ticket Hypothesis">
@@ -302,7 +303,7 @@ footer a { color: var(--muted); }
       <div class="cta">
         <a class="button" href="https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg>
-          Install the Chrome Extension
+          Install on Chrome (recommended)
         </a>
       </div>
       <p class="after"><strong>Installed it from the zip earlier?</strong> Remove that copy first, or you will see ReviewerToo twice: paste <code>chrome://extensions</code> <button type="button" class="copy" data-copy="chrome://extensions">Copy</button> into the address bar, find ReviewerToo and click Remove. The verdicts and notes you made in that copy don't carry over.</p>

@@ -12,7 +12,7 @@ copy of it and nothing else.
   and a still of its first card.
 - `og.png`: the link preview (the store's marquee tile); `icon.svg`, `icon-128.png`: the icon.
 
-The install buttons (both "Install the Chrome Extension": the hero's, with "Watch the demo video"
+The install buttons (both "Install on Chrome (recommended)": the hero's, with "Watch the demo video"
 on its own line at the end of the paragraph above it, and the Install section's) go to the
 Unlisted Chrome Web Store listing (approved 2026-12-03):
 https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb.
