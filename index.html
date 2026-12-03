@@ -158,8 +158,6 @@ section h2 + .flow { margin-top: 40px; }
 .legend .mark, .legend .warn { position: relative; top: 1px; }
 .legend b { font-weight: 600; }
 .legend span.means { grid-column: 2; color: var(--muted); font-size: 0.88rem; }
-.swatches { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 0.95rem; }
-.swatches mark { padding: 1px 6px; }
 
 .shot { margin: 56px 0 0; }
 .shot video { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
@@ -281,8 +279,7 @@ footer a { color: var(--muted); }
         </div>
         <div>
           <h3>Annotated OpenReview interface</h3>
-          <p>We have identified the precise substrings matching each concern raised by the reviewers, so when you click or open a concern, it will light up the reviewers' exact words on the OpenReview page, along with the authors' answers to <em>that</em> concern. Every line in the extension's interface links back to what was actually written by the authors or reviewers, so you do not miss any potentially relevant information.</p>
-          <div class="swatches"><mark class="reviewer">the reviewers' words</mark><mark class="authors">the authors' answers</mark></div>
+          <p>We have identified the precise substrings matching each concern raised by the reviewers, so when you click or open a concern, it will light up the <mark class="reviewer">reviewers' exact words</mark> on the OpenReview page, along with the <mark class="authors">authors' answers</mark> to <em>that</em> concern. Every line in the extension's interface links back to what was actually written by the authors or reviewers, so you do not miss any potentially relevant information.</p>
         </div>
         <div>
           <h3>Decision Brief</h3>
