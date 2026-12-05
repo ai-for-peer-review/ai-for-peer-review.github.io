@@ -12,7 +12,7 @@ copy of it and nothing else.
   and a still of its first card.
 - `og.png`: the link preview (the store's marquee tile); `icon.svg`, `icon-128.png`: the icon.
 
-The install buttons (both "Install on Chrome (recommended)": the hero's, with "Watch the demo video"
+The install buttons (both "Add to Chrome (recommended)": the hero's, with "Watch the demo video"
 on its own line at the end of the paragraph above it, and the Install section's) go to the
 Unlisted Chrome Web Store listing (approved 2026-12-03):
 https://chromewebstore.google.com/detail/reviewertoo-for-openrevie/nidcdjpmbmelcjbcecghihdbfbfffbbb.
@@ -22,7 +22,7 @@ were removed on 2026-12-03 (the zip itself is still on the pilot server, unlinke
 zip has its own extension ID, so the Install section still tells anyone who installed it to
 remove it first (its verdicts and notes stay in it).
 
-Beside each Chrome button, "Add to Firefox" (outlined, so Chrome stays the recommended one) links
+Beside each Chrome button, "Add to Firefox" (the same black button, with the Firefox logo) links
 to `firefox/reviewertoo-<version>.xpi` on this site: a self-distributed ("On your own") version
 of the Firefox add-on, signed by Mozilla, added while the listed version waits for review
 (2026-12-04). It has the listed version's add-on ID (`reviewertoo@reviewertoo.org`), so Firefox
