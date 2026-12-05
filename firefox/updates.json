@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "reviewertoo@reviewertoo.org": {
+      "updates": [
+        {
+          "version": "0.5.34.1",
+          "update_link": "https://ai-for-peer-review.github.io/firefox/reviewertoo-0.5.34.1.xpi"
+        }
+      ]
+    }
+  }
+}

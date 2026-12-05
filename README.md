@@ -20,8 +20,18 @@ The Chrome Web Store is the only way to install it from this page: the load-unpa
 were removed on 2026-12-03 (the zip itself is still on the pilot server, unlinked:
 `https://99-79-145-193.sslip.io/install/<slug>/ReviewerToo-ICLR2027-pilot.zip`). A copy from the
 zip has its own extension ID, so the Install section still tells anyone who installed it to
-remove it first (its verdicts and notes stay in it). When the Firefox listing is approved, add a
-Firefox button beside each Chrome one and drop the "A Firefox version is coming soon" sentences.
+remove it first (its verdicts and notes stay in it).
+
+Beside each Chrome button, "Add to Firefox" (outlined, so Chrome stays the recommended one) links
+to `firefox/reviewertoo-<version>.xpi` on this site: a self-distributed ("On your own") version
+of the Firefox add-on, signed by Mozilla, added while the listed version waits for review
+(2026-12-04). It has the listed version's add-on ID (`reviewertoo@reviewertoo.org`), so Firefox
+treats both as one add-on. Firefox installs it in three clicks: Add to Firefox, Continue to
+Installation, Add. GitHub Pages serves `.xpi` as `application/x-xpinstall`, which is what lets
+Firefox offer the install. The package's `update_url` is `firefox/updates.json` here: to ship a
+new self-distributed version, sign it on Firefox Add-ons ("On your own"), add the `.xpi` to
+`firefox/`, add it to `updates.json`, and point both buttons at it. Installed copies pick it up
+within a day.
 
 To publish a change: clone the public repository, copy this folder over it (`rsync -a --delete
 --exclude .git site/ <clone>/`), commit and push. GitHub Pages serves it a minute later.
